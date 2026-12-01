@@ -91,6 +91,7 @@ const props = defineProps({
 
 const state = inject('state');
 const isMapCreated = inject('isMapCreated');
+const layout = inject('layout', null);
 
 const { copy } = useClipboard();
 
@@ -280,9 +281,14 @@ function handleSelectZone(data) {
     clonedFeature.setStyle(undefined);
     highlightSource.addFeature(clonedFeature);
 
+    if (layout?.isMobile.value) {
+      layout.hasMobileInfoCard.value = true;
+      layout.closeDrawer();
+    }
+
     map.getView().fit(feature.getGeometry(), {
       duration: 300,
-      padding: [40, 310, 64, 400],
+      padding: layout?.getMapFitPadding() ?? [40, 310, 64, 400],
       callback: () => emits('popup', data),
     });
   }
@@ -291,7 +297,7 @@ function handleSelectZone(data) {
 function fitChinaExtent() {
   map.getView().fit(CHINA_2000_EXTENT, {
     duration: 300,
-    padding: [40, 310, 64, 400],
+    padding: layout?.getMapFitPadding() ?? [40, 310, 64, 400],
   });
 }
 
@@ -471,5 +477,22 @@ const getCentralMeridianPoints = (extent, stretchLength = 2) => {
   text-align: center;
   font-size: 12px;
   color: var(--text-muted);
+}
+
+@media (max-width: 767px) {
+  .zone-search :deep(.el-input__wrapper) {
+    height: 38px;
+  }
+
+  .zone-item {
+    min-height: 46px;
+    padding: 10px 12px;
+  }
+
+  .epsg-pill {
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <div class="map" ref="mapDivRef">
-    <div class="bottom-left-bar">
+    <div v-show="!layout?.isMobile.value" class="bottom-left-bar">
       <div class="map-toolbar">
         <div class="basemap-switch" role="group" aria-label="底图切换">
           <button
@@ -125,7 +125,9 @@
       <div class="scale-line-wrap" ref="scaleLineRef" />
     </div>
 
-    <div class="realtime-coordinates" v-show="lngLat">
+    <div
+      class="realtime-coordinates"
+      v-show="lngLat && !layout?.isMobile.value">
       <svg
         class="coord-icon"
         viewBox="0 0 24 24"
@@ -171,6 +173,7 @@ const lngLat = ref(null);
 const CHINA_BBOX = [73.62, 16.7, 134.77, 53.56];
 
 const emits = defineEmits(['mapCreated', 'mapClick']);
+const layout = inject('layout', null);
 
 const props = defineProps({
   defaultTdtLyrType: {
@@ -362,9 +365,18 @@ function handleResetView() {
   if (!map) return;
   map.getView().fit(CHINA_BBOX, {
     duration: 350,
-    padding: [40, 310, 64, 400],
+    padding: layout?.getMapFitPadding() ?? [40, 310, 64, 400],
   });
 }
+
+defineExpose({
+  mapType,
+  graticuleSwitchVal,
+  selectMapType,
+  toggleGraticule,
+  handleZoom,
+  handleResetView,
+});
 </script>
 
 <style lang="scss" scoped>
@@ -672,6 +684,24 @@ function handleResetView() {
     .coord-prefix {
       display: none;
     }
+  }
+}
+
+@media (max-width: 1023px) {
+  .scale-line-wrap {
+    display: none;
+  }
+
+  .realtime-coordinates {
+    left: var(--edge-gap);
+    bottom: calc(var(--edge-gap) + var(--control-height) + 8px);
+    transform: none;
+  }
+}
+
+@media (max-width: 767px) {
+  :deep(.ol-attribution) {
+    display: none;
   }
 }
 </style>

@@ -1,7 +1,10 @@
 <template>
-  <div class="projection-zones-wrap">
+  <div
+    class="projection-zones-wrap"
+    :class="{ 'is-mobile': layout?.isMobile.value }">
     <transition name="chip-left">
       <button
+        v-if="!layout?.isMobile.value"
         type="button"
         class="panel-toggle-chip"
         title="展开投影分带"
@@ -19,8 +22,21 @@
       </button>
     </transition>
 
-    <transition name="panel-left">
-      <div class="projection-zones" v-show="!fold">
+    <transition :name="layout?.isMobile.value ? 'drawer-bottom' : 'panel-left'">
+      <div
+        class="projection-zones"
+        :class="{
+          'is-mobile-drawer': layout?.isMobile.value,
+          'is-half':
+            layout?.isMobile.value && layout?.drawerSnap.value === 'half',
+        }"
+        v-show="isPanelVisible">
+        <div
+          v-if="layout?.isMobile.value"
+          class="drawer-handle-bar"
+          @click="layout.toggleDrawerSnap()">
+          <span class="drawer-handle" />
+        </div>
         <div class="header">
           <div class="header-brand">
             <span class="brand-badge">
@@ -66,6 +82,15 @@
               <span>{{ showZones ? '图层开' : '图层关' }}</span>
             </button>
             <button
+              v-if="layout?.isMobile.value"
+              type="button"
+              class="icon-btn"
+              title="关闭"
+              @click="layout.closeDrawer()">
+              <i-ep-Close />
+            </button>
+            <button
+              v-else
               type="button"
               class="icon-btn"
               title="收起面板"
@@ -116,9 +141,14 @@ import {
 } from './data.js';
 
 const fold = defineModel('fold');
+const showZones = defineModel('showZones', { default: true });
+const layout = inject('layout', null);
 
 const activeName = ref('degree3WithoutZone');
-const showZones = ref(true);
+
+const isPanelVisible = computed(() =>
+  layout?.isMobile.value ? layout.activeDrawer.value === 'zones' : !fold.value,
+);
 
 const tabs = [
   {
@@ -438,5 +468,99 @@ function handleFold() {
 .chip-left-leave-to {
   opacity: 0;
   transform: scale(0.92);
+}
+
+.drawer-handle-bar {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  .drawer-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(100, 116, 139, 0.35);
+  }
+}
+
+.drawer-bottom-enter-active {
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drawer-bottom-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.drawer-bottom-enter-from,
+.drawer-bottom-leave-to {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+
+@media (max-width: 767px) {
+  .projection-zones-wrap.is-mobile {
+    position: fixed;
+    top: auto;
+    left: var(--edge-gap);
+    right: var(--edge-gap);
+    bottom: calc(
+      var(--edge-gap) + var(--mobile-bar-height) + var(--safe-bottom) + 8px
+    );
+    z-index: 15;
+  }
+
+  .projection-zones.is-mobile-drawer {
+    width: 100%;
+    height: 64dvh;
+    max-height: calc(100dvh - 150px - var(--safe-top) - var(--safe-bottom));
+    padding: 8px 14px 14px;
+    transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &.is-half {
+      height: 38dvh;
+      max-height: 38dvh;
+    }
+
+    .icon-btn,
+    .layer-toggle-btn {
+      min-height: 34px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+    }
+
+    .zone-tabs {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 4px;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .zone-tab {
+      flex: 0 0 auto;
+      height: 34px;
+      padding: 0 12px;
+      font-size: 12.5px;
+    }
+  }
+}
+
+@media (max-width: 920px) and (max-height: 500px) and (orientation: landscape) {
+  .projection-zones.is-mobile-drawer {
+    height: 62dvh;
+    max-height: calc(100dvh - 112px);
+  }
 }
 </style>

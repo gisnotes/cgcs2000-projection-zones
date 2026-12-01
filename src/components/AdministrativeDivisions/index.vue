@@ -1,7 +1,13 @@
 <template>
-  <div class="admin-divisions" :class="{ 'is-folded': isCollapsedLayout }">
+  <div
+    class="admin-divisions"
+    :class="{
+      'is-folded': !layout?.isMobile.value && isCollapsedLayout,
+      'is-mobile': layout?.isMobile.value,
+    }">
     <transition name="chip-right">
       <button
+        v-if="!layout?.isMobile.value"
         type="button"
         class="panel-toggle-chip"
         title="展开行政区划"
@@ -25,10 +31,23 @@
     </transition>
 
     <transition
-      name="panel-right"
+      :name="layout?.isMobile.value ? 'drawer-bottom' : 'panel-right'"
       @before-enter="isCollapsedLayout = false"
       @after-leave="isCollapsedLayout = true">
-      <div class="division-panel" v-show="!fold">
+      <div
+        class="division-panel"
+        :class="{
+          'is-mobile-drawer': layout?.isMobile.value,
+          'is-half':
+            layout?.isMobile.value && layout?.drawerSnap.value === 'half',
+        }"
+        v-show="isPanelVisible">
+        <div
+          v-if="layout?.isMobile.value"
+          class="drawer-handle-bar"
+          @click="layout.toggleDrawerSnap()">
+          <span class="drawer-handle" />
+        </div>
         <div class="header">
           <div class="header-brand">
             <span class="brand-badge">
@@ -55,6 +74,15 @@
               清除
             </button>
             <button
+              v-if="layout?.isMobile.value"
+              type="button"
+              class="icon-btn"
+              title="关闭"
+              @click="layout.closeDrawer()">
+              <i-ep-Close />
+            </button>
+            <button
+              v-else
               type="button"
               class="icon-btn"
               title="收起面板"
@@ -122,9 +150,24 @@ const mapExtentStore = useMapExtentStore();
 
 const state = inject('state');
 const isMapCreated = inject('isMapCreated');
+const layout = inject('layout', null);
 
-const fold = ref(false);
-const isCollapsedLayout = ref(false);
+const fold = defineModel('fold', { default: false });
+const isCollapsedLayout = ref(fold.value);
+
+const isPanelVisible = computed(() =>
+  layout?.isMobile.value
+    ? layout.activeDrawer.value === 'divisions'
+    : !fold.value,
+);
+
+watch(fold, (val) => {
+  if (val) {
+    isCollapsedLayout.value = true;
+  } else {
+    isCollapsedLayout.value = false;
+  }
+});
 const data = ref([]);
 const loading = ref(false);
 
@@ -264,9 +307,13 @@ function showClickDivision(featureGeoJSON, name) {
     mapExtentStore.updateName(name);
     mapExtentStore.updateExtent(extent);
     mapExtentStore.updateCenter(getCenter(extent));
+    if (layout?.isMobile.value) {
+      layout.hasMobileInfoCard.value = true;
+      layout.closeDrawer();
+    }
     map.getView().fit(extent, {
       duration: 300,
-      padding: [40, 310, 64, 400],
+      padding: layout?.getMapFitPadding() ?? [40, 310, 64, 400],
     });
   }
 }
@@ -587,5 +634,94 @@ onUnmounted(() => {
 .chip-right-leave-to {
   opacity: 0;
   transform: scale(0.92);
+}
+
+.drawer-handle-bar {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  .drawer-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(100, 116, 139, 0.35);
+  }
+}
+
+.drawer-bottom-enter-active {
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drawer-bottom-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.drawer-bottom-enter-from,
+.drawer-bottom-leave-to {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+}
+
+@media (max-width: 767px) {
+  .admin-divisions.is-mobile {
+    position: fixed;
+    top: auto;
+    left: var(--edge-gap);
+    right: var(--edge-gap);
+    bottom: calc(
+      var(--edge-gap) + var(--mobile-bar-height) + var(--safe-bottom) + 8px
+    );
+    z-index: 15;
+    flex: none;
+    max-height: none;
+    align-items: stretch;
+  }
+
+  .division-panel.is-mobile-drawer {
+    width: 100%;
+    height: 64dvh;
+    max-height: calc(100dvh - 150px - var(--safe-top) - var(--safe-bottom));
+    padding: 8px 14px 14px;
+    transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &.is-half {
+      height: 38dvh;
+      max-height: 38dvh;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+    }
+
+    .clear-btn {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .filter-input :deep(.el-input__wrapper) {
+      height: 38px;
+    }
+
+    .tree :deep(.el-tree) {
+      font-size: 13.5px;
+      --el-tree-node-content-height: 40px;
+    }
+  }
+}
+
+@media (max-width: 920px) and (max-height: 500px) and (orientation: landscape) {
+  .division-panel.is-mobile-drawer {
+    height: 62dvh;
+    max-height: calc(100dvh - 112px);
+  }
 }
 </style>

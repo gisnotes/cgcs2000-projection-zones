@@ -2,7 +2,8 @@
   <transition name="el-fade-in-linear">
     <div
       class="division-info-card"
-      v-show="extentStore.extent.length || extentStore.center.length">
+      :class="{ 'is-mobile-card': layout?.isMobile.value }"
+      v-show="isVisible">
       <div class="selected-division" v-if="extentStore.name">
         <div class="division-name-wrap">
           <span class="status-dot" />
@@ -10,7 +11,17 @@
             {{ extentStore.name }}
           </span>
         </div>
-        <span class="division-badge">已选区划</span>
+        <div class="division-actions">
+          <span class="division-badge">已选区划</span>
+          <button
+            v-if="layout?.isMobile.value"
+            type="button"
+            class="mobile-close-btn"
+            title="收起结果卡"
+            @click="dismissMobileCard">
+            <i-ep-Close />
+          </button>
+        </div>
       </div>
 
       <div class="info-section" v-if="extentStore.extent.length">
@@ -72,10 +83,50 @@ import { Check, CopyDocument } from '@element-plus/icons-vue';
 import { useClipboard } from '@vueuse/core';
 import { useMapExtentStore } from '@/stores/mapExtentStore.js';
 
+const props = defineProps({
+  suppressed: {
+    type: Boolean,
+    default: false,
+  },
+});
+
 const extentStore = useMapExtentStore();
+const layout = inject('layout', null);
 const { copy } = useClipboard();
 const copiedTarget = ref('');
+const mobileDismissed = ref(false);
 let copyTimer = null;
+
+const hasData = computed(
+  () => Boolean(extentStore.extent.length || extentStore.center.length),
+);
+
+const isVisible = computed(() => {
+  if (!hasData.value) return false;
+  if (layout?.isMobile.value) {
+    return (
+      !props.suppressed &&
+      !layout.activeDrawer.value &&
+      !mobileDismissed.value
+    );
+  }
+  return true;
+});
+
+watch(
+  () => [extentStore.name, extentStore.extent],
+  () => {
+    mobileDismissed.value = false;
+  },
+  { deep: true },
+);
+
+function dismissMobileCard() {
+  mobileDismissed.value = true;
+  if (layout) {
+    layout.hasMobileInfoCard.value = false;
+  }
+}
 
 function markCopied(target) {
   copiedTarget.value = target;
@@ -157,6 +208,13 @@ onBeforeUnmount(() => {
     text-overflow: ellipsis;
   }
 
+  .division-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
   .division-badge {
     flex-shrink: 0;
     font-size: 10.5px;
@@ -165,6 +223,19 @@ onBeforeUnmount(() => {
     background: rgba(37, 99, 235, 0.08);
     padding: 2px 7px;
     border-radius: 999px;
+  }
+
+  .mobile-close-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.05);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
   }
 }
 
@@ -265,5 +336,46 @@ onBeforeUnmount(() => {
   padding: 6px 10px;
   word-break: break-all;
   user-select: all;
+}
+
+@media (max-width: 767px) {
+  .division-info-card.is-mobile-card {
+    position: fixed;
+    left: var(--edge-gap);
+    right: var(--edge-gap);
+    bottom: calc(
+      var(--edge-gap) + var(--mobile-bar-height) + var(--safe-bottom) + 8px
+    );
+    width: auto;
+    z-index: 12;
+    max-height: 44dvh;
+    overflow-y: auto;
+    padding: 12px 14px;
+    background: var(--panel-bg-solid);
+
+    .copy-pill {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 11.5px;
+    }
+
+    .coord-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .coord-row {
+      padding: 6px 10px;
+      border-top: none;
+
+      &:nth-child(odd) {
+        border-right: 1px solid rgba(15, 23, 42, 0.05);
+      }
+
+      &:nth-child(n + 3) {
+        border-top: 1px solid rgba(15, 23, 42, 0.05);
+      }
+    }
+  }
 }
 </style>

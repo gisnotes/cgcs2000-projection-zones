@@ -37,6 +37,7 @@ const emits = defineEmits(['close']);
 
 const state = inject('state');
 const isMapCreated = inject('isMapCreated');
+const layout = inject('layout', null);
 const { copy } = useClipboard();
 
 const getAutoPan = computed(() => {
@@ -61,17 +62,32 @@ const visibleProperties = computed(() => {
   });
 });
 
+const isMobileSheetVisible = computed(() =>
+  Boolean(
+    layout?.isMobile.value &&
+      props.position?.length &&
+      !layout.activeDrawer.value,
+  ),
+);
+
+function syncOverlayPosition() {
+  if (!popOverLay) return;
+  if (layout?.isMobile.value) {
+    popOverLay.setPosition(undefined);
+    return;
+  }
+  if (props.position && props.position.length) {
+    popOverLay.setOffset(props.offset);
+    popOverLay.setPosition(props.position);
+  } else {
+    popOverLay.setPosition(undefined);
+  }
+}
+
 watch(
-  () => props.position,
-  (val) => {
-    if (popOverLay) {
-      if (val && val.length) {
-        popOverLay.setOffset(props.offset);
-        popOverLay.setPosition(val);
-      } else {
-        popOverLay.setPosition(undefined);
-      }
-    }
+  [() => props.position, () => layout?.isMobile.value],
+  () => {
+    syncOverlayPosition();
   },
   { deep: true },
 );
@@ -79,6 +95,7 @@ watch(
 watch(isMapCreated, (isMapCreatedValue) => {
   if (isMapCreatedValue) {
     state.map.addOverlay(popOverLay);
+    syncOverlayPosition();
   }
 });
 
@@ -98,6 +115,9 @@ onMounted(() => {
 
 function close() {
   popOverLay?.setPosition(undefined);
+  if (layout) {
+    layout.hasMobileInfoCard.value = false;
+  }
   emits('close');
 }
 
@@ -121,7 +141,11 @@ defineExpose({
 </script>
 
 <template>
-  <div class="popup" ref="popup">
+  <div
+    class="popup"
+    :class="{ 'is-mobile-sheet': layout?.isMobile.value }"
+    v-show="!layout?.isMobile.value || isMobileSheetVisible"
+    ref="popup">
     <div class="popup-header">
       <div class="popup-title-wrap">
         <span class="popup-dot" />
@@ -187,7 +211,7 @@ defineExpose({
       </div>
     </div>
 
-    <div class="popup-arrow" />
+    <div v-if="!layout?.isMobile.value" class="popup-arrow" />
   </div>
 </template>
 
@@ -204,6 +228,37 @@ defineExpose({
     0 4px 12px -2px rgba(15, 23, 42, 0.08);
   transform: translate(-50%, -100%);
   border-radius: 14px;
+
+  &.is-mobile-sheet {
+    position: fixed;
+    left: var(--edge-gap);
+    right: var(--edge-gap);
+    bottom: calc(
+      var(--edge-gap) + var(--mobile-bar-height) + var(--safe-bottom) + 8px
+    );
+    width: auto;
+    max-height: 44dvh;
+    display: flex;
+    flex-direction: column;
+    transform: none;
+    z-index: 13;
+    border-radius: var(--panel-radius);
+
+    .popup-close {
+      width: 34px;
+      height: 34px;
+    }
+
+    .mini-copy-btn {
+      width: 32px;
+      height: 32px;
+    }
+
+    .popup-content {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+  }
 }
 
 .popup-arrow {
@@ -227,6 +282,7 @@ defineExpose({
   padding: 10px 12px;
   border-bottom: 1px solid var(--panel-divider);
   user-select: none;
+  flex-shrink: 0;
 }
 
 .popup-title-wrap {
