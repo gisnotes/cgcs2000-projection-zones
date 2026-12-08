@@ -421,7 +421,7 @@ defineExpose({
   gap: 2px;
   height: 28px;
   padding: 2px;
-  border-radius: 7px;
+  border-radius: 4px;
   background: rgba(241, 245, 249, 0.9);
 }
 
@@ -429,7 +429,7 @@ defineExpose({
   height: 24px;
   padding: 0 9px;
   border: none;
-  border-radius: 5px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-secondary);
   font-family: inherit;
@@ -471,7 +471,7 @@ defineExpose({
   height: 28px;
   padding: 0 9px;
   border: none;
-  border-radius: 7px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-secondary);
   font-family: inherit;
@@ -527,7 +527,7 @@ defineExpose({
   width: 30px;
   height: 28px;
   border: none;
-  border-radius: 7px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-secondary);
   display: inline-flex;

@@ -30,8 +30,11 @@
     0 0 0 1px rgba(15, 23, 42, 0.07),
     0 6px 20px -4px rgba(15, 23, 42, 0.12),
     0 2px 6px -1px rgba(15, 23, 42, 0.05);
-  --panel-radius: 14px;
-  --control-radius: 10px;
+  --panel-radius: 4px;
+  --control-radius: 4px;
+  --el-border-radius-base: 4px;
+  --el-border-radius-small: 4px;
+  --el-border-radius-round: 4px;
   --control-height: 36px;
   --edge-gap: 14px;
 
@@ -53,7 +56,7 @@
   :root {
     --edge-gap: 10px;
     --control-height: 40px;
-    --panel-radius: 16px;
+    --panel-radius: 4px;
   }
 }
 

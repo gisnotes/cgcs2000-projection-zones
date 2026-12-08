@@ -4,7 +4,7 @@ import { TK_STORAGE_KEY } from '@/constants/index.js';
 
 export const useTkStore = defineStore('tk', {
   state: () => ({
-    tk: getItem(TK_STORAGE_KEY) || 'e1f2618711e8858b50bb0a1d4a715fa9', // 初始化时从 localStorage 读取
+    tk: getItem(TK_STORAGE_KEY) || import.meta.env.VITE_TDT_TK || '', // 优先读取用户自定义密钥，其次读取构建环境变量
   }),
   actions: {
     updateTk(newValue) {

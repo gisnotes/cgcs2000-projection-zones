@@ -376,7 +376,7 @@ onUnmounted(() => {
   background: var(--panel-bg);
   backdrop-filter: blur(14px) saturate(160%);
   border: var(--panel-border);
-  border-radius: 999px;
+  border-radius: var(--panel-radius);
   box-shadow: var(--panel-shadow-sm);
   cursor: pointer;
   transition:
@@ -387,7 +387,7 @@ onUnmounted(() => {
   .chip-icon {
     width: 24px;
     height: 24px;
-    border-radius: 50%;
+    border-radius: 4px;
     background: linear-gradient(135deg, #2563eb, #1d4ed8);
     color: #ffffff;
     display: inline-flex;
@@ -453,7 +453,7 @@ onUnmounted(() => {
       width: 28px;
       height: 28px;
       flex-shrink: 0;
-      border-radius: 8px;
+      border-radius: 4px;
       background: rgba(37, 99, 235, 0.1);
       color: var(--brand-primary);
       display: inline-flex;
@@ -485,7 +485,7 @@ onUnmounted(() => {
     height: 24px;
     padding: 0 8px;
     border: none;
-    border-radius: 6px;
+    border-radius: 4px;
     background: rgba(239, 68, 68, 0.08);
     color: #dc2626;
     font-family: inherit;
@@ -503,7 +503,7 @@ onUnmounted(() => {
     width: 28px;
     height: 28px;
     border: none;
-    border-radius: 7px;
+    border-radius: 4px;
     background: transparent;
     color: var(--text-secondary);
     font-size: 16px;
@@ -525,7 +525,7 @@ onUnmounted(() => {
 
     :deep(.el-input__wrapper) {
       background: var(--panel-subtle-bg);
-      border-radius: 8px;
+      border-radius: 4px;
       box-shadow: none;
       border: 1px solid rgba(15, 23, 42, 0.06);
       padding: 0 10px;
@@ -561,7 +561,7 @@ onUnmounted(() => {
     }
 
     :deep(.el-tree-node__content) {
-      border-radius: 7px;
+      border-radius: 4px;
       padding-right: 8px;
       transition:
         background-color 0.14s ease,

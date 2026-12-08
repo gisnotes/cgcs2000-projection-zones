@@ -222,14 +222,14 @@ onBeforeUnmount(() => {
     color: var(--brand-primary);
     background: rgba(37, 99, 235, 0.08);
     padding: 2px 7px;
-    border-radius: 999px;
+    border-radius: 4px;
   }
 
   .mobile-close-btn {
     width: 28px;
     height: 28px;
     border: none;
-    border-radius: 50%;
+    border-radius: 4px;
     background: rgba(15, 23, 42, 0.05);
     color: var(--text-secondary);
     display: inline-flex;
@@ -261,7 +261,7 @@ onBeforeUnmount(() => {
   height: 22px;
   padding: 0 8px;
   border: 1px solid rgba(37, 99, 235, 0.18);
-  border-radius: 999px;
+  border-radius: 4px;
   background: rgba(37, 99, 235, 0.06);
   color: var(--brand-primary);
   font-family: inherit;
@@ -286,7 +286,7 @@ onBeforeUnmount(() => {
 }
 
 .coord-list {
-  border-radius: 9px;
+  border-radius: 4px;
   background: rgba(241, 245, 249, 0.72);
   border: 1px solid rgba(15, 23, 42, 0.06);
   overflow: hidden;
@@ -332,7 +332,7 @@ onBeforeUnmount(() => {
   color: var(--text-primary);
   background: rgba(241, 245, 249, 0.72);
   border: 1px solid rgba(15, 23, 42, 0.06);
-  border-radius: 9px;
+  border-radius: 4px;
   padding: 6px 10px;
   word-break: break-all;
   user-select: all;

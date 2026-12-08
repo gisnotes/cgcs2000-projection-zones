@@ -23,10 +23,11 @@
       </span>
     </div>
 
-    <div class="zone-list" v-if="filteredZones.length">
+    <div class="zone-list" ref="zoneListRef" v-if="filteredZones.length">
       <div
         v-for="item in filteredZones"
         :key="item.code"
+        :data-code="item.code"
         class="zone-item"
         :class="{ 'is-active': selectedCode === item.code }"
         @click="handleSelectZone(item)">
@@ -87,7 +88,13 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  panelVisible: {
+    type: Boolean,
+    default: true,
+  },
 });
+
+const selectedCode = defineModel('selectedCode', { default: null });
 
 const state = inject('state');
 const isMapCreated = inject('isMapCreated');
@@ -96,7 +103,7 @@ const layout = inject('layout', null);
 const { copy } = useClipboard();
 
 const keyword = ref('');
-const selectedCode = ref(null);
+const zoneListRef = ref(null);
 
 const emits = defineEmits(['popup', 'closePopup']);
 
@@ -235,6 +242,27 @@ watch(
   },
 );
 
+function scrollToSelected(code) {
+  if (code === null || code === undefined || !props.active) return;
+  const inFiltered = filteredZones.value.some((item) => item.code === code);
+  if (!inFiltered && keyword.value) {
+    keyword.value = '';
+  }
+  nextTick(() => {
+    const el = zoneListRef.value?.querySelector(`[data-code="${code}"]`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+}
+
+watch(
+  [() => selectedCode.value, () => props.panelVisible, () => props.active],
+  ([code, panelVisible, active]) => {
+    if (active && panelVisible && code !== null && code !== undefined) {
+      scrollToSelected(code);
+    }
+  },
+);
+
 function init() {
   highlightSource = getLayerByName(map, 'highlight').getSource();
   map.addLayer(layer);
@@ -334,7 +362,7 @@ const getCentralMeridianPoints = (extent, stretchLength = 2) => {
 
   :deep(.el-input__wrapper) {
     background: var(--panel-subtle-bg);
-    border-radius: 8px;
+    border-radius: 4px;
     box-shadow: none;
     border: 1px solid rgba(15, 23, 42, 0.06);
     padding: 0 10px;
@@ -373,7 +401,7 @@ const getCentralMeridianPoints = (extent, stretchLength = 2) => {
     color: var(--text-muted);
     background: var(--panel-subtle-bg);
     padding: 2px 7px;
-    border-radius: 999px;
+    border-radius: 4px;
   }
 }
 
@@ -394,7 +422,7 @@ const getCentralMeridianPoints = (extent, stretchLength = 2) => {
   justify-content: space-between;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: 9px;
+  border-radius: 4px;
   border: 1px solid rgba(15, 23, 42, 0.06);
   background: rgba(255, 255, 255, 0.62);
   cursor: pointer;
@@ -455,7 +483,7 @@ const getCentralMeridianPoints = (extent, stretchLength = 2) => {
 .epsg-pill {
   flex-shrink: 0;
   padding: 3px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   border: 1px solid rgba(37, 99, 235, 0.18);
   background: rgba(37, 99, 235, 0.07);
   color: var(--brand-primary);

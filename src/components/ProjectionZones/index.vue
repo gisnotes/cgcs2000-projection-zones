@@ -124,7 +124,10 @@
             :name="tab.name"
             :subtitle="tab.subtitle"
             :active="activeName === tab.name"
-            :visible="activeName === tab.name && showZones" />
+            :visible="activeName === tab.name && showZones"
+            :panel-visible="isPanelVisible"
+            :selected-code="activeName === tab.name ? selectedCode : null"
+            @update:selected-code="handleSelectedCodeUpdate" />
         </div>
       </div>
     </transition>
@@ -142,9 +145,14 @@ import {
 
 const fold = defineModel('fold');
 const showZones = defineModel('showZones', { default: true });
+const selectedCode = defineModel('selectedCode', { default: null });
 const layout = inject('layout', null);
 
 const activeName = ref('degree3WithoutZone');
+
+function handleSelectedCodeUpdate(val) {
+  selectedCode.value = val;
+}
 
 const isPanelVisible = computed(() =>
   layout?.isMobile.value ? layout.activeDrawer.value === 'zones' : !fold.value,
@@ -219,7 +227,7 @@ function handleFold() {
   background: var(--panel-bg);
   backdrop-filter: blur(14px) saturate(160%);
   border: var(--panel-border);
-  border-radius: 999px;
+  border-radius: var(--panel-radius);
   box-shadow: var(--panel-shadow-sm);
   cursor: pointer;
   transition:
@@ -230,7 +238,7 @@ function handleFold() {
   .chip-icon {
     width: 24px;
     height: 24px;
-    border-radius: 50%;
+    border-radius: 4px;
     background: linear-gradient(135deg, #2563eb, #1d4ed8);
     color: #ffffff;
     display: inline-flex;
@@ -294,7 +302,7 @@ function handleFold() {
       width: 28px;
       height: 28px;
       flex-shrink: 0;
-      border-radius: 8px;
+      border-radius: 4px;
       background: linear-gradient(135deg, #3b82f6, #1d4ed8);
       color: #ffffff;
       display: inline-flex;
@@ -328,7 +336,7 @@ function handleFold() {
     height: 28px;
     padding: 0 9px;
     border: 1px solid rgba(15, 23, 42, 0.08);
-    border-radius: 999px;
+    border-radius: 4px;
     background: var(--panel-subtle-bg);
     color: var(--text-secondary);
     font-family: inherit;
@@ -365,7 +373,7 @@ function handleFold() {
     width: 28px;
     height: 28px;
     border: none;
-    border-radius: 7px;
+    border-radius: 4px;
     background: transparent;
     color: var(--text-secondary);
     font-size: 16px;
@@ -387,7 +395,7 @@ function handleFold() {
     gap: 3px;
     padding: 3px;
     background: var(--panel-subtle-bg);
-    border-radius: 10px;
+    border-radius: 4px;
     flex-shrink: 0;
     margin-bottom: 10px;
   }
@@ -396,7 +404,7 @@ function handleFold() {
     height: 28px;
     padding: 0 4px;
     border: none;
-    border-radius: 7px;
+    border-radius: 4px;
     background: transparent;
     font-family: inherit;
     font-size: 11.5px;

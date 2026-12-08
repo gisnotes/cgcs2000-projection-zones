@@ -227,7 +227,7 @@ defineExpose({
     0 16px 36px -6px rgba(15, 23, 42, 0.2),
     0 4px 12px -2px rgba(15, 23, 42, 0.08);
   transform: translate(-50%, -100%);
-  border-radius: 14px;
+  border-radius: var(--panel-radius);
 
   &.is-mobile-sheet {
     position: fixed;
@@ -318,7 +318,7 @@ defineExpose({
   height: 26px;
   flex-shrink: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-muted);
   font-size: 14px;
@@ -391,7 +391,7 @@ defineExpose({
   display: inline-flex;
   align-items: center;
   padding: 1px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(37, 99, 235, 0.1);
   border: 1px solid rgba(37, 99, 235, 0.2);
   color: var(--brand-primary);
@@ -404,7 +404,7 @@ defineExpose({
   display: inline-flex;
   align-items: center;
   padding: 1px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   background: rgba(225, 29, 72, 0.08);
   border: 1px solid rgba(225, 29, 72, 0.18);
   color: #be123c;
@@ -418,7 +418,7 @@ defineExpose({
   height: 24px;
   flex-shrink: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text-muted);
   display: inline-flex;

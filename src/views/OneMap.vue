@@ -172,6 +172,7 @@
     <projection-zones
       v-model:fold="layout.foldZones.value"
       v-model:showZones="showZones"
+      v-model:selectedCode="selectedZoneCode"
       v-bind="$attrs"
       @popup="handlePopup"
       @closePopup="handleClosePopup" />
@@ -401,6 +402,7 @@ const { copy } = useClipboard();
 
 const tdtMapRef = ref(null);
 const showZones = ref(true);
+const selectedZoneCode = ref(null);
 const pickedCoord = ref([]);
 
 // 弹窗
@@ -455,7 +457,8 @@ function mapClick(evt) {
 
   const pickedFeature = state.map.forEachFeatureAtPixel(
     evt.pixel,
-    (feature) => feature,
+    (feature, lyr) =>
+      lyr?.get('name')?.endsWith('-zone') ? feature : undefined,
   );
   if (pickedFeature) {
     if (lngLat) {
@@ -465,6 +468,7 @@ function mapClick(evt) {
       highlightSource.addFeature(clonedFeature);
     }
     const properties = pickedFeature.getProperties();
+    selectedZoneCode.value = properties.code ?? null;
     onPopup(properties, lngLat);
   }
 }
@@ -487,6 +491,7 @@ function onPopup(properties, lngLat) {
 
 function closePopup() {
   clearSource(highlightSource);
+  selectedZoneCode.value = null;
   position.value = [];
   layout.hasMobileInfoCard.value = false;
 }
@@ -571,7 +576,7 @@ function handleMobileResetView() {
     height: 28px;
     padding: 0 9px;
     border: none;
-    border-radius: 7px;
+    border-radius: 4px;
     background: transparent;
     color: var(--text-secondary);
     font-family: inherit;
@@ -605,7 +610,7 @@ function handleMobileResetView() {
     background: var(--panel-bg-solid);
     backdrop-filter: blur(14px) saturate(160%);
     border: 1px solid rgba(255, 255, 255, 0.85);
-    border-radius: 12px;
+    border-radius: var(--panel-radius);
     box-shadow: var(--panel-shadow);
     z-index: 10;
   }
@@ -626,7 +631,7 @@ function handleMobileResetView() {
       width: 24px;
       height: 24px;
       border: none;
-      border-radius: 6px;
+      border-radius: 4px;
       background: transparent;
       color: var(--text-muted);
       font-size: 13px;
@@ -649,11 +654,11 @@ function handleMobileResetView() {
     gap: 8px;
 
     :deep(.el-input__wrapper) {
-      border-radius: 8px;
+      border-radius: 4px;
     }
 
     :deep(.el-button) {
-      border-radius: 8px;
+      border-radius: 4px;
       padding: 0 12px;
       height: 28px;
     }
@@ -682,7 +687,7 @@ function handleMobileResetView() {
   background: var(--panel-bg);
   backdrop-filter: blur(14px) saturate(160%);
   border: var(--panel-border);
-  border-radius: 12px;
+  border-radius: var(--panel-radius);
   box-shadow: var(--panel-shadow-sm);
 
   .mobile-brand {
@@ -696,7 +701,7 @@ function handleMobileResetView() {
     width: 26px;
     height: 26px;
     flex-shrink: 0;
-    border-radius: 7px;
+    border-radius: 4px;
     background: linear-gradient(135deg, #3b82f6, #1d4ed8);
     color: #ffffff;
     display: inline-flex;
@@ -730,7 +735,7 @@ function handleMobileResetView() {
     height: 28px;
     padding: 0 9px;
     border: 1px solid rgba(37, 99, 235, 0.22);
-    border-radius: 999px;
+    border-radius: 4px;
     background: #eff6ff;
     color: var(--brand-primary);
     font-family: inherit;
@@ -760,7 +765,7 @@ function handleMobileResetView() {
     height: 28px;
     padding: 0 9px;
     border: 1px solid rgba(15, 23, 42, 0.08);
-    border-radius: 999px;
+    border-radius: 4px;
     background: var(--panel-subtle-bg);
     color: var(--text-secondary);
     font-family: inherit;
@@ -806,7 +811,7 @@ function handleMobileResetView() {
   background: var(--panel-bg);
   backdrop-filter: blur(12px);
   border: var(--panel-border);
-  border-radius: 999px;
+  border-radius: var(--control-radius);
   box-shadow: var(--panel-shadow-sm);
 
   .picked-label {
@@ -826,7 +831,7 @@ function handleMobileResetView() {
     width: 24px;
     height: 24px;
     border: none;
-    border-radius: 50%;
+    border-radius: 4px;
     background: transparent;
     color: var(--text-secondary);
     display: inline-flex;
@@ -847,7 +852,7 @@ function handleMobileResetView() {
   background: var(--panel-bg);
   backdrop-filter: blur(12px);
   border: var(--panel-border);
-  border-radius: 10px;
+  border-radius: var(--control-radius);
   box-shadow: var(--panel-shadow-sm);
   overflow: hidden;
 
@@ -924,7 +929,7 @@ function handleMobileResetView() {
       width: 34px;
       height: 34px;
       border: none;
-      border-radius: 8px;
+      border-radius: 4px;
       background: transparent;
       color: var(--text-secondary);
       font-size: 16px;
@@ -971,7 +976,7 @@ function handleMobileResetView() {
   .tool-card-btn {
     min-height: 44px;
     padding: 0 10px;
-    border-radius: 10px;
+    border-radius: 4px;
     border: 1px solid rgba(15, 23, 42, 0.08);
     background: var(--panel-subtle-bg);
     color: var(--text-primary);
@@ -996,13 +1001,13 @@ function handleMobileResetView() {
 
     :deep(.el-input__wrapper) {
       height: 42px;
-      border-radius: 10px;
+      border-radius: 4px;
     }
 
     :deep(.el-button) {
       height: 42px;
       padding: 0 16px;
-      border-radius: 10px;
+      border-radius: 4px;
       font-size: 14px;
     }
   }
@@ -1030,13 +1035,13 @@ function handleMobileResetView() {
   background: var(--panel-bg-solid);
   backdrop-filter: blur(14px) saturate(160%);
   border: var(--panel-border);
-  border-radius: 14px;
+  border-radius: var(--panel-radius);
   box-shadow: var(--panel-shadow);
 
   .mobile-nav-btn {
     min-height: 44px;
     border: none;
-    border-radius: 10px;
+    border-radius: 4px;
     background: transparent;
     color: var(--text-secondary);
     font-family: inherit;
